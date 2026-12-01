@@ -1,0 +1,43 @@
+# --- never commit: secrets, weights, datasets, environments, bulky outputs ---
+.env
+.roboflow_key
+*.key
+*.pt
+*.pth
+*.onnx
+*.zip
+datasets/
+**/.venv/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.claude/
+
+# client app run-time outputs (large, regenerated)
+idp-main/inference_results/
+idp-main/depth_results/
+idp-main/saved_images/
+idp-main/test/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- the CLIENT's private app files: do NOT publish (repo is public). Get them from the client's idp zip. ---
+idp-main/.gitignore
+idp-main/README.md
+idp-main/app.py
+idp-main/camera.py
+idp-main/depth_processor.py
+idp-main/fouling.jpg
+idp-main/result.jpg
+idp-main/requirements.txt
+idp-main/server.py
+idp-main/utils.py
+idp-main/visualizer.py
+# sample photos used by the web UI (some come from the client's repo / datasets with unclear licences)
+idp-main/webapp/samples/

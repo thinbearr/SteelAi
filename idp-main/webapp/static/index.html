@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defect Inspector</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Zm0 0v18M3 7.5l9 4.5 9-4.5"/></svg>
+    <div><strong>Defect Inspector</strong><span>Steel &amp; hull surface check</span></div>
+  </div>
+  <div class="top-right">
+    <div id="health" class="pill pill-wait"><i></i><span>Starting models…</span></div>
+    <button class="ghost" id="aboutBtn" type="button">How to read this</button>
+  </div>
+</header>
+
+<main>
+  <!-- Start screen -->
+  <section id="intro">
+    <div class="hero">
+      <h1>Is this surface damaged?<br><em>Upload a photo and find out.</em></h1>
+      <p>The tool looks for 11 kinds of surface defects, outlines each one it finds, and tells you in plain words
+         what it is, how sure it is, and how much of the photo it covers.</p>
+    </div>
+
+    <label id="drop" class="drop" tabindex="0">
+      <input id="file" type="file" accept="image/*" multiple hidden>
+      <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      <strong>Drop photos here, or click to choose</strong>
+      <span>JPG or PNG, up to 20 MB each. You can add several at once.</span>
+    </label>
+
+    <div class="samples">
+      <h2>No photo handy? Try an example</h2>
+      <div id="sampleList" class="sample-list"></div>
+    </div>
+
+    <ol class="steps">
+      <li><b>1</b><div><strong>Upload</strong><span>Add one or more photos of the surface.</span></div></li>
+      <li><b>2</b><div><strong>Analyse</strong><span>Two AI models scan the photo for defects.</span></div></li>
+      <li><b>3</b><div><strong>Understand</strong><span>Each finding is numbered, outlined and explained.</span></div></li>
+    </ol>
+  </section>
+
+  <!-- Results -->
+  <section id="work" hidden>
+    <div class="work-head">
+      <div id="strip" class="strip"></div>
+      <div class="work-actions">
+        <button class="ghost" id="addMore" type="button">+ Add photos</button>
+        <button class="ghost" id="clearAll" type="button">Start over</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card viewer">
+        <div class="toolbar">
+          <label class="check"><input type="checkbox" id="optOutline" checked><span>Outlines</span></label>
+          <label class="check"><input type="checkbox" id="optFill" checked><span>Colour fill</span></label>
+          <label class="check"><input type="checkbox" id="optNumbers" checked><span>Numbers</span></label>
+          <label class="slider" title="Hide findings the model is less sure about">
+            <span>Show findings at least <b id="confVal">50%</b> sure</span>
+            <input type="range" id="conf" min="30" max="95" step="5" value="50">
+          </label>
+        </div>
+        <div id="stage" class="stage"><div class="empty">Select a photo</div></div>
+        <div class="viewer-foot">
+          <button class="primary" id="dlImg" type="button">Download marked-up photo</button>
+          <button class="ghost" id="dlJson" type="button">Download report (JSON)</button>
+        </div>
+      </div>
+
+      <aside id="panel" class="panel"></aside>
+    </div>
+  </section>
+</main>
+
+<!-- About dialog -->
+<dialog id="about">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <h2>How to read the results</h2>
+  <div class="about-body">
+    <h3>What the colours and numbers mean</h3>
+    <p>Each coloured shape is one possible defect. The number on it matches the numbered card on the right.
+       Colour shows the <em>type</em> of defect; the number lets you tell two of the same type apart.</p>
+    <h3>“How sure is it?”</h3>
+    <p>This is the model's own confidence, not a guarantee. <b>Very sure</b> means 90% or more, <b>Fairly sure</b> 75–89%,
+       <b>Somewhat sure</b> 60–74%, and <b>Not sure</b> below 60%. Use the slider to hide the less certain findings.</p>
+    <h3>“How much of the photo?”</h3>
+    <p>The share of the picture covered by the outlined shape. It is a size hint, <b>not</b> a repair priority or a safety rating.</p>
+    <h3>What this tool can and can’t do</h3>
+    <ul>
+      <li>It was trained mostly on <b>public photos of steel strips</b> (NEU-DET), plus some corrosion, crack and dent photos.</li>
+      <li>It had <b>little or no training data for Fouling and Porosity</b>, so it may miss them.</li>
+      <li><b>Dent</b> examples came mostly from car panels, so a Dent on a ship hull may be wrong or missed.</li>
+      <li>“No defects found” does <b>not</b> mean the surface is clean.</li>
+      <li>Every finding shows the model's <b>track record</b> for that defect type. A high “sure” percentage on a “Weak” type should still be checked by eye.</li>
+      <li>It is a screening aid. A qualified inspector should confirm anything important.</li>
+    </ul>
+    <h3>How accurate is it?</h3>
+    <p>On held-out test photos from public steel datasets it scored 0.73 on a standard measure called AP50
+       (1.0 would be perfect). Real-world hull photos are harder than those, and it has not been tested on them.</p>
+  </div>
+</dialog>
+
+<input id="fileMore" type="file" accept="image/*" multiple hidden>
+<script src="/static/app.js"></script>
+</body>
+</html>
